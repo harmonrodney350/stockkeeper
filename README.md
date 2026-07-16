@@ -21,7 +21,7 @@ A lightweight inventory management system built with **Flask** and **SQLite**. T
 
 ```bash
 # 1. Clone and enter the project
-git clone https://github.com/<your-username>/stockkeeper.git
+git clone https://github.com/harmonrodney350/stockkeeper.git
 cd stockkeeper
 
 # 2. Create a virtual environment (recommended)
