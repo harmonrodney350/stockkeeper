@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Inventory — StockKeeper{% endblock %}
+{% block content %}
+
+<section class="summary-grid">
+    <div class="summary-card">
+        <span class="summary-value">{{ summary.total_items }}</span>
+        <span class="summary-label">Unique Items</span>
+    </div>
+    <div class="summary-card">
+        <span class="summary-value">{{ summary.total_units }}</span>
+        <span class="summary-label">Units in Stock</span>
+    </div>
+    <div class="summary-card">
+        <span class="summary-value">${{ "%.2f"|format(summary.total_value) }}</span>
+        <span class="summary-label">Total Stock Value</span>
+    </div>
+    <div class="summary-card {% if summary.low_stock > 0 %}summary-warning{% endif %}">
+        <span class="summary-value">{{ summary.low_stock }}</span>
+        <span class="summary-label">Low Stock Alerts</span>
+    </div>
+</section>
+
+<form class="search-bar" method="get" action="{{ url_for('index') }}">
+    <input type="text" name="q" placeholder="Search by name or SKU..." value="{{ search }}">
+    <button type="submit" class="btn">Search</button>
+</form>
+
+{% if items %}
+<table class="item-table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>SKU</th>
+            <th>Category</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Value</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr class="{% if item.quantity <= 5 %}low-stock{% endif %}">
+            <td>{{ item.name }}</td>
+            <td>{{ item.sku }}</td>
+            <td>{{ item.category }}</td>
+            <td>{{ item.quantity }}{% if item.quantity <= 5 %} <span class="badge">low</span>{% endif %}</td>
+            <td>${{ "%.2f"|format(item.price) }}</td>
+            <td>${{ "%.2f"|format(item.quantity * item.price) }}</td>
+            <td class="row-actions">
+                <a class="btn btn-small" href="{{ url_for('edit_item', item_id=item.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('delete_item', item_id=item.id) }}"
+                      onsubmit="return confirm('Delete {{ item.name }}?');" style="display:inline">
+                    <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty-state">No items yet. Click "+ New Item" to add your first product.</p>
+{% endif %}
+
+{% endblock %}
